@@ -109,6 +109,25 @@ components:
     backgroundColor: "{colors.rose}"
     textColor: "{colors.ground}"
     padding: "8px 16px"
+  button-secondary:
+    backgroundColor: "transparent"
+    textColor: "{colors.rose}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0 26px"
+    height: "44px"
+  cantidad-stepper:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.pill}"
+    padding: "4px"
+  cart-row:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.none}"
+    padding: "14px"
+  cart-badge:
+    backgroundColor: "{colors.rose}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.round}"
 ---
 
 # Design System: ABDA · Belleza consciente
@@ -212,6 +231,7 @@ Píldoras macizas y táctiles con un resplandor del mismo color.
 - **Primary:** rosa viejo con texto blanco, label de 600 y 1.25rem en mayúsculas (0.05em), 26px de padding lateral e ícono SVG de 22px. Es "Escribinos por WhatsApp" y "Consultar por WhatsApp".
 - **Hover / Focus:** pasa a `rose-deep` en 0.2s; al presionar baja 1px. El foco es el anillo global de 2px en `rose`, separado 3px.
 - **Ink:** fondo `ink`, hover `#24130f`, para la navegación secundaria ("Ver todo el catálogo", "Ir al catálogo").
+- **Secondary (ghost):** sin relleno, borde de 1.5px en `rose`, texto `rose`, 44px de alto. Es "Agregar al carrito" en el detalle: acción secundaria bajo el botón primario de WhatsApp, nunca al mismo nivel. Al agregar, pasa 1.6s a estado confirmado (borde y texto en `rose-deep`, "✓ Agregado al carrito").
 
 ### Chips
 - **Style:** bloque `powder` de esquinas rectas, 44px de alto, label de 500 y 1.0625rem en mayúsculas, sin borde.
@@ -242,6 +262,19 @@ La pieza del sistema. Es una foto cuadrada con 6px de papel blanco, sombra de fo
 - **Hueco:** sin foto, solo el contorno punteado con su cinta y el texto (home y 404).
 - **Transición:** la foto conserva su nombre de view transition entre la tarjeta y el detalle. Con movimiento reducido, todo es instantáneo.
 
+### Carrito (pedido con varios productos)
+
+El pedido es la única pantalla del sitio que se aparta del lenguaje de foto pegada con cinta: es una lista para repasar y confirmar, no una vidriera para recorrer. Mismo rosa, misma tipografía, pero papel plano y esquinas rectas en vez de fotos torcidas.
+
+- **Ícono y cuenta:** bolsa de un trazo en la cabecera, junto a la navegación; la insignia es un círculo `rose` de 18px con el texto blanco, visible solo con unidades en el pedido (oculta en 0). El `aria-label` del enlace lleva el total en palabras ("Ver tu pedido, 3 unidades").
+- **Selector de cantidad:** píldora `paper` con borde `powder`, dos botones circulares de 44px en `rose` (hover `powder`, presionado `blush`) y el número en 600 con cifras tabulares. Aparece en dos lugares con el mismo aspecto: como borrador en el detalle (hasta apretar "Agregar al carrito", después vuelve a 1) y en vivo en cada fila del pedido (cada click escribe directo).
+- **Fila de pedido:** tarjeta `paper` sin cinta ni tilt, esquinas rectas, sombra suave (`0 2px 8px -4px`), con foto chica de 72px, nombre (enlace a su página), precio unitario, el selector de cantidad, el subtotal en `precio` y un botón "×" de 44px en `ink-soft` para quitar. Sin stock o fuera del catálogo: la foto se apaga (42%, gris) y aparece un aviso en `rose` en vez del precio; no se cuenta en el total ni en el mensaje.
+- **Resumen:** total en 600 y 1.75rem, el botón primario "Pedir por WhatsApp" y "Vaciar el pedido" como texto subrayado en `ink-soft`.
+- **Ancho:** la lista no se estira a los 1120px del `wrap`; queda en una columna de lectura de 640px.
+
+### Named Rules
+**La regla del inventario.** Una fila del pedido se arma con `innerHTML` en el navegador: su CSS (`.cantidad*`, `.item*` de `/carrito/`) tiene que vivir en `global.css` o declararse `is:global`, nunca en un `<style>` scoped de un componente — Astro solo manda ese CSS a las páginas que importan el componente, y una fila creada por JavaScript nunca lleva el atributo de scope.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -251,6 +284,7 @@ La pieza del sistema. Es una foto cuadrada con 6px de papel blanco, sombra de fo
 - **Do** mantener todo objetivo táctil en 44px como mínimo y el botón de WhatsApp en 54px.
 - **Do** tintar las sombras con `ink` o `rose` y mantenerlas difusas.
 - **Do** respetar `prefers-reduced-motion`: sin despegues ni view transitions.
+- **Do** apagar el botón flotante genérico (`flotante="nunca"`) en cualquier página que ya tenga su propio botón de WhatsApp como acción principal (como `/carrito/`): dos botones de WhatsApp compitiendo confunden cuál manda qué.
 
 ### Don't:
 - **Don't** usar la script fuera de "Catálogo" y "Guía de compra".
@@ -259,3 +293,4 @@ La pieza del sistema. Es una foto cuadrada con 6px de papel blanco, sombra de fo
 - **Don't** usar sombras duras desplazadas ni grises neutros.
 - **Don't** usar íconos de fuente ni glifos como íconos: los íconos son SVG de un solo trazo (1.8) en `currentColor`.
 - **Don't** alterar el logo: va tal cual, circular.
+- **Don't** pegar con cinta ni torcer una fila del pedido: ahí la lectura rápida gana, no la vidriera.

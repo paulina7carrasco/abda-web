@@ -15,8 +15,11 @@ interface Props {
   description: string;
   /** Imagen para la vista previa al compartir (JPEG en public/), con sus medidas. */
   image?: { src: string; ancho: number; alto: number; alt?: string };
-  /** En el detalle de producto, el botón propio reemplaza al flotante en el celular. */
-  flotante?: 'siempre' | 'escritorio';
+  /**
+   * En el detalle de producto, el botón propio reemplaza al flotante en el celular.
+   * En /carrito/, "Pedir por WhatsApp" ya es la acción principal de la página: el genérico sobra y tapa la lista.
+   */
+  flotante?: 'siempre' | 'escritorio' | 'nunca';
   noindex?: boolean;
 }
 
@@ -61,7 +64,7 @@ const actual = Astro.url.pathname;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
   </head>
-  <body>
+  <body class:list={[{ 'sin-flotante': flotante === 'nunca' }]}>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
 
     <header>
@@ -73,6 +76,10 @@ const actual = Astro.url.pathname;
         <nav aria-label="Principal">
           <a href={ruta('catalogo/')} class="caps" aria-current={actual.includes('/catalogo/') ? 'page' : undefined}>Catálogo</a>
           <a href={ruta('#como-comprar')} class="caps">Cómo comprar</a>
+          <a href={ruta('carrito/')} class="carrito-link" aria-current={actual.includes('/carrito/') ? 'page' : undefined} aria-label="Ver tu pedido" data-carrito-link>
+            <Icon name="cart" />
+            <span class="carrito-insignia" data-carrito-insignia hidden>0</span>
+          </a>
         </nav>
       </div>
     </header>
@@ -100,14 +107,115 @@ const actual = Astro.url.pathname;
       </div>
     </footer>
 
-    <aside aria-label="Contacto">
-      <a class:list={['btn flotante', { 'flotante--escritorio': flotante === 'escritorio' }]} href={waGeneral} rel="noopener">
-        <Icon name="whatsapp" />
-        <span>Escribinos por WhatsApp</span>
-      </a>
-    </aside>
+    {
+      flotante !== 'nunca' && (
+        <aside aria-label="Contacto">
+          <a class:list={['btn flotante', { 'flotante--escritorio': flotante === 'escritorio' }]} href={waGeneral} rel="noopener">
+            <Icon name="whatsapp" />
+            <span>Escribinos por WhatsApp</span>
+          </a>
+        </aside>
+      )
+    }
   </body>
 </html>
+
+<script>
+  // El pedido vive en este navegador, no en un servidor: se guarda en localStorage como
+  // { [idDeProducto]: cantidad }. Esta misma clave la lee y la escribe /carrito/ (con su
+  // propia copia de estas funciones) y el evento "carrito:cambio" es cómo esa página se
+  // entera, sin recargar, de un cambio hecho acá (por ejemplo, un stepper del carrito,
+  // que esta misma delegación también maneja).
+  const CLAVE = 'abda-carrito';
+
+  function leer(): Record<string, number> {
+    try {
+      const datos = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
+      return datos && typeof datos === 'object' ? datos : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function escribir(carrito: Record<string, number>) {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(carrito));
+    } catch {
+      // Modo privado estricto u otro bloqueo: el pedido no persiste, pero la página sigue andando.
+    }
+    actualizarInsignia();
+    document.dispatchEvent(new CustomEvent('carrito:cambio'));
+  }
+
+  function fijar(id: string, cantidad: number) {
+    const carrito = leer();
+    const n = Math.max(0, Math.round(cantidad));
+    if (n <= 0) delete carrito[id];
+    else carrito[id] = n;
+    escribir(carrito);
+  }
+
+  const enlaceCarrito = document.querySelector<HTMLAnchorElement>('[data-carrito-link]');
+  const insignia = document.querySelector<HTMLElement>('[data-carrito-insignia]');
+
+  function actualizarInsignia() {
+    if (!insignia || !enlaceCarrito) return;
+    const n = Object.values(leer()).reduce((a, b) => a + b, 0);
+    insignia.textContent = n > 0 ? String(Math.min(n, 99)) : '';
+    insignia.hidden = n === 0;
+    enlaceCarrito.setAttribute('aria-label', n > 0 ? `Ver tu pedido, ${n} ${n === 1 ? 'unidad' : 'unidades'}` : 'Ver tu pedido');
+  }
+  actualizarInsignia();
+
+  // Otra pestaña con el sitio abierto cambió el pedido: esta se entera igual.
+  addEventListener('storage', (e) => {
+    if (e.key === CLAVE) actualizarInsignia();
+  });
+
+  // Un cambio hecho por el script de /carrito/ (quitar, vaciar) también mueve la insignia.
+  document.addEventListener('carrito:cambio', actualizarInsignia);
+
+  // Steppers de cantidad (Cantidad.astro), compartidos entre el detalle de producto y /carrito/.
+  document.addEventListener('click', (e) => {
+    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cantidad-sumar], [data-cantidad-restar]');
+    if (!boton) return;
+    const contenedor = boton.closest<HTMLElement>('[data-cantidad]');
+    const valorEl = contenedor?.querySelector<HTMLElement>('[data-cantidad-valor]');
+    if (!contenedor || !valorEl) return;
+    const max = Number(contenedor.dataset.max ?? 99);
+    const actual = Number(valorEl.textContent) || 1;
+    const siguiente = boton.matches('[data-cantidad-sumar]') ? Math.min(max, actual + 1) : Math.max(1, actual - 1);
+    valorEl.textContent = String(siguiente);
+    if (contenedor.dataset.vivo === '1' && contenedor.dataset.id) {
+      fijar(contenedor.dataset.id, siguiente);
+    }
+  });
+
+  // "Agregar al carrito" del detalle de producto: suma la cantidad elegida y avisa.
+  document.addEventListener('click', (e) => {
+    const boton = (e.target as HTMLElement).closest<HTMLElement>('[data-agregar-carrito]');
+    if (!boton) return;
+    const id = boton.dataset.agregarCarrito;
+    if (!id) return;
+    const contenedor = document.querySelector<HTMLElement>(`[data-cantidad][data-id="${id}"]`);
+    const valorEl = contenedor?.querySelector<HTMLElement>('[data-cantidad-valor]');
+    const cantidad = Number(valorEl?.textContent) || 1;
+    const carrito = leer();
+    fijar(id, (carrito[id] ?? 0) + cantidad);
+    if (valorEl) valorEl.textContent = '1';
+
+    const texto = boton.querySelector('[data-agregar-texto]');
+    if (texto) {
+      const original = texto.textContent;
+      texto.textContent = '✓ Agregado al carrito';
+      boton.classList.add('agregado');
+      setTimeout(() => {
+        texto.textContent = original;
+        boton.classList.remove('agregado');
+      }, 1600);
+    }
+  });
+</script>
 
 <style>
   .saltar {
@@ -178,6 +286,40 @@ const actual = Astro.url.pathname;
     text-underline-offset: 6px;
   }
 
+  .carrito-link {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: 2px;
+    color: var(--ink);
+  }
+
+  .carrito-link[aria-current='page'] {
+    color: var(--rose);
+    text-decoration: none;
+  }
+
+  .carrito-link :global(svg) {
+    width: 26px;
+    height: 26px;
+  }
+
+  .carrito-insignia {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--rose);
+    color: #fff;
+    font: 600 0.75rem/18px var(--sans);
+    text-align: center;
+  }
+
   main {
     padding-bottom: 32px;
   }
@@ -185,6 +327,11 @@ const actual = Astro.url.pathname;
   .pie {
     background: var(--powder);
     padding: 48px 0 calc(110px + env(safe-area-inset-bottom));
+  }
+
+  /* Sin botón flotante (como en /carrito/) el pie no necesita el espacio extra que le deja. */
+  .sin-flotante .pie {
+    padding-bottom: 48px;
   }
 
   .pie__grid {
@@ -258,6 +405,10 @@ const actual = Astro.url.pathname;
 
     .pie {
       padding-bottom: 104px;
+    }
+
+    .sin-flotante .pie {
+      padding-bottom: 56px;
     }
 
     .flotante {

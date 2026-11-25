@@ -162,6 +162,47 @@ a {
   background: #24130f;
 }
 
+/* Selector de cantidad (Cantidad.astro). Vive acá, no en el componente, porque /carrito/
+   arma esta misma marca con innerHTML en el navegador y necesita el CSS igual sin importarlo. */
+.cantidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--paper);
+  border: 1.5px solid var(--powder);
+  border-radius: 26px;
+  padding: 4px;
+}
+
+.cantidad__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--rose);
+  font: 600 1.25rem/1 var(--sans);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease);
+}
+
+.cantidad__btn:hover {
+  background: var(--powder);
+}
+
+.cantidad__btn:active {
+  background: var(--blush);
+}
+
+.cantidad__num {
+  min-width: 2ch;
+  text-align: center;
+  font: 600 1.125rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;

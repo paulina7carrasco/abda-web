@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Shot from '../../components/Shot.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Icon from '../../components/Icon.astro';
+import Cantidad from '../../components/Cantidad.astro';
 import {
   productos,
   categoriaDe,
@@ -78,6 +79,22 @@ const descripcion = valor
             : 'Se abre WhatsApp con el producto ya escrito, así te avisamos cuando vuelva.'
         }
       </p>
+
+      {
+        valor && (
+          <div class="agregar">
+            <p class="agregar__etiqueta caps">¿Vas a pedir más de un producto?</p>
+            <div class="agregar__fila">
+              <Cantidad id={p.id} label={nombreCompleto(p)} />
+              <button type="button" class="btn btn--secundario" data-agregar-carrito={p.id}>
+                <Icon name="cart" />
+                <span data-agregar-texto>Agregar al carrito</span>
+              </button>
+            </div>
+            <p class="agregar__nota">Sumalo acá y seguí eligiendo. Al final, un solo mensaje con toda la lista.</p>
+          </div>
+        )
+      }
     </div>
   </article>
 
@@ -187,6 +204,51 @@ const descripcion = valor
     max-width: 40ch;
     font-size: 1.0625rem;
     text-wrap: pretty;
+    color: var(--ink-soft);
+  }
+
+  .agregar {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1.5px solid var(--powder);
+    max-width: 440px;
+  }
+
+  .agregar__etiqueta {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+
+  .agregar__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn--secundario {
+    background: none;
+    border: 1.5px solid var(--rose);
+    color: var(--rose);
+    box-shadow: none;
+    min-height: 44px;
+    font-size: 1.0625rem;
+  }
+
+  .btn--secundario:hover {
+    background: var(--powder);
+  }
+
+  .btn--secundario.agregado {
+    border-color: var(--rose-deep);
+    color: var(--rose-deep);
+  }
+
+  .agregar__nota {
+    margin-top: 10px;
+    font-size: 0.9375rem;
     color: var(--ink-soft);
   }
 

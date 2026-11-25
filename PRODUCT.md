@@ -14,13 +14,14 @@ Mujeres jóvenes de Mendoza que llegan desde el link de la bio de Instagram (@ab
 Usuaria secundaria: la dueña, que no programa y mantiene precios y stock editando solo `productos.json`.
 
 ## Product Purpose
-ABDA es un emprendimiento chico de maquillaje y belleza de Mendoza, Argentina. El sitio es un catálogo vidriera que reemplaza al catálogo de Canva: foto, precio y (cuando exista) descripción de cada producto, con la consulta por WhatsApp a un toque. No es una tienda: no hay carrito, cuentas ni pagos. Hay éxito cuando la visitante pasa de Instagram a un chat de WhatsApp con el producto ya identificado.
+ABDA es un emprendimiento chico de maquillaje y belleza de Mendoza, Argentina. El sitio es un catálogo vidriera que reemplaza al catálogo de Canva: foto, precio y (cuando exista) descripción de cada producto, con la consulta por WhatsApp a un toque. No es una tienda: no hay cuentas ni pagos en el sitio. Desde el detalle de cada producto también se puede armar un pedido con varios productos y cantidades (`/carrito/`), que vive solo en el navegador de la visitante; al final se manda por WhatsApp. Hay éxito cuando la visitante pasa de Instagram a un chat de WhatsApp con el producto (o la lista) ya identificado.
 
 ## Positioning
 Abierto: el diferencial de ABDA frente a otras cuentas de maquillaje no está confirmado. Lo único confirmado es que es un emprendimiento local de Mendoza que cierra cada venta en persona por WhatsApp.
 
 ## Operating Context
-- Viaje: bio de Instagram o mensaje de WhatsApp → catálogo → detalle → WhatsApp con mensaje precargado: `Hola ABDA! 🩷 Me interesa: {nombre} {variante} ({precio}). ¿Está disponible?`. Sin stock: "Avisame cuando vuelva".
+- Viaje principal: bio de Instagram o mensaje de WhatsApp → catálogo → detalle → WhatsApp con mensaje precargado: `Hola ABDA! 🩷 Me interesa: {nombre} {variante} ({precio}). ¿Está disponible?`. Sin stock: "Avisame cuando vuelva".
+- Viaje alternativo (varios productos): detalle de cada producto → cantidad → "Agregar al carrito" → seguir eligiendo → `/carrito/` → "Pedir por WhatsApp" con la lista completa, cantidades, subtotales y total. El carrito no usa servidor ni cuenta: es `localStorage` en el navegador de la visitante, así que no se comparte entre dispositivos ni persiste si borra los datos del sitio.
 - Guía de compra textual del catálogo: "1. Elegí tus productos favoritos🩷 · 2. Sacale captura a los que más te gusten📸 · 3. Envianos las capturas por mensaje privado💌 · 4. Te ayudamos con tu pedido y los medios de pago💰". En el sitio, el botón de WhatsApp con el mensaje precargado reemplaza el paso de la captura.
 - Mensaje de agradecimiento del catálogo: "Gracias por acompañar este pequeño emprendimiento que se hace con tanto amor🫶🏻 Cada compra, mensaje y recomendación ayuda a que ABDA siga creciendo 🩷".
 - Contacto: WhatsApp +54 9 2634 76-3965 (`https://wa.me/5492634763965`), Instagram @abda.beauty.
@@ -55,7 +56,7 @@ Compromisos del brief, sacados del catálogo:
 - No hay: fotos originales en alta, logo vectorial, descripciones, testimonios ni datos de entrega o pago. No fabricarlos.
 
 ## Product Principles
-1. Del Instagram al WhatsApp en un toque: cada pantalla acerca a la consulta.
+1. Del Instagram al WhatsApp en un toque: cada pantalla acerca a la consulta (armar un pedido con varios productos es la excepción deliberada: unos toques más a cambio de un solo mensaje con todo).
 2. Pensado para el celular primero, porque ahí está casi todo el tráfico.
 3. La dueña es autónoma: `productos.json` es la única fuente y un cambio no requiere tocar código.
 4. Solo lo verdadero: sin descripciones, marcas ni promesas de entrega inventadas.

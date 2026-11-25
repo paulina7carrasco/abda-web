@@ -1,6 +1,6 @@
 # Sitio web de ABDA
 
-Catálogo online de ABDA (@abda.beauty). Muestra los productos con foto y precio, y cada consulta se cierra por WhatsApp. No tiene carrito, cuentas ni pagos.
+Catálogo online de ABDA (@abda.beauty). Muestra los productos con foto y precio, y cada consulta se cierra por WhatsApp. No tiene cuentas ni pagos: desde cada producto se puede pedir uno solo, o armar un pedido con varios productos y cantidades (el ícono del carrito, arriba a la derecha) y mandar todo junto en un mensaje.
 
 Todo lo que se ve en el sitio sale de un solo archivo: **`productos.json`**. Para cambiar un precio, marcar algo sin stock o sumar un producto, se edita ese archivo y nada más.
 
@@ -98,3 +98,4 @@ La forma más simple de cambiar un precio sin instalar nada: abrí `productos.js
 - Datos: `productos.json`, leído en `src/lib/catalogo.ts`. Ningún componente tiene productos escritos a mano.
 - Las fuentes Barlow Condensed y Mrs Saint Delafield se sirven desde el propio sitio (`@fontsource`), con `font-display: swap`.
 - Las fotos se sacaron del PDF del catálogo; el origen de cada una está embebido en el archivo. Ver `PENDIENTES.md`.
+- El carrito (`/carrito/`) vive solo en el navegador de cada clienta (`localStorage`), sin servidor ni base de datos: no hay pedidos para ver ni administrar desde ningún lado, cada una ve solo el suyo hasta que lo manda por WhatsApp.

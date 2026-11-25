@@ -1,0 +1,27 @@
+---
+// Selector de cantidad (−, número, +). Puramente visual: el click lo maneja
+// la delegación de eventos en Base.astro, que sabe si tiene que escribir
+// directo en el carrito (data-vivo, usado en /carrito/) o solo llevar la
+// cuenta en pantalla hasta que se aprieta "Agregar al carrito" (el detalle).
+//
+// Sin <style> acá a propósito: /carrito/ arma esta misma marca con innerHTML en el
+// navegador, y Astro solo manda el CSS de un componente a las páginas que lo importan.
+// Como esta página nunca importa <Cantidad>, esas reglas quedan en global.css (.cantidad*),
+// que cargan todas las páginas siempre.
+interface Props {
+  id: string;
+  /** Para los aria-label de los botones: "Restar unidad de {label}". */
+  label: string;
+  inicial?: number;
+  max?: number;
+  vivo?: boolean;
+}
+
+const { id, label, inicial = 1, max = 99, vivo = false } = Astro.props;
+---
+
+<div class="cantidad" data-cantidad data-id={id} data-max={max} data-vivo={vivo ? '1' : undefined}>
+  <button type="button" class="cantidad__btn" data-cantidad-restar aria-label={`Restar unidad de ${label}`}>−</button>
+  <span class="cantidad__num" data-cantidad-valor aria-live="polite">{inicial}</span>
+  <button type="button" class="cantidad__btn" data-cantidad-sumar aria-label={`Sumar unidad de ${label}`}>+</button>
+</div>

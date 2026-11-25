@@ -1,0 +1,383 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { productos, nombreCompleto, opcion, disponible, precio, urlProducto, foto, marca, ruta } from '../lib/catalogo';
+
+// El carrito vive en el navegador de la clienta (localStorage), no acá: Astro no puede
+// saber de antemano qué eligió. Lo que sí sabemos al construir el sitio es todo lo demás
+// de cada producto (nombre, precio, si tiene stock, foto, link), así que se lo pasamos
+// al script de esta página como datos, para que arme la lista sin tener que adivinar nada.
+const datos = Object.fromEntries(
+  productos.map((p) => [
+    p.id,
+    {
+      nombre: nombreCompleto(p),
+      opcion: p.variante ? null : opcion(p),
+      precio: p.precio,
+      precioTexto: precio(p),
+      disponible: disponible(p),
+      imagen: foto(p.imagen).src,
+      url: urlProducto(p),
+    },
+  ]),
+);
+// Protección mínima: que un nombre con "</script>" no corte el bloque de datos.
+const datosSeguros = JSON.stringify(datos).replace(/</g, '\\u003c');
+---
+
+<Base
+  title="Tu pedido · ABDA"
+  description="Armá tu pedido con varios productos de ABDA y mandalo por WhatsApp en un solo mensaje."
+  noindex
+  flotante="nunca"
+>
+  <header class="encabezado wrap">
+    <h1 class="script">Tu pedido</h1>
+  </header>
+
+  <div class="wrap contenido">
+    <p class="vacio" data-carrito-vacio hidden>
+      Todavía no agregaste nada. <a href={ruta('catalogo/')}>Mirá el catálogo</a> y sumá lo que te guste 🩷
+    </p>
+
+    <ul class="lista" data-carrito-lista aria-label="Productos en tu pedido" hidden></ul>
+
+    <div class="resumen" data-carrito-resumen hidden>
+      <p class="resumen__total caps">
+        Total <span class="precio" data-carrito-total>$ 0</span>
+      </p>
+      <a class="btn" data-carrito-whatsapp data-numero={marca.whatsapp} href="#" rel="noopener">
+        <Icon name="whatsapp" />
+        Pedir por WhatsApp
+      </a>
+      <button type="button" class="vaciar" data-carrito-vaciar>Vaciar el pedido</button>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="wrap aviso-sin-js">
+      Para armar un pedido con varios productos hace falta JavaScript, que tu navegador tiene desactivado. Mientras
+      tanto, consultá cada producto por separado desde su página en el <a href={ruta('catalogo/')}>catálogo</a>.
+    </p>
+  </noscript>
+</Base>
+
+<script type="application/json" id="datos-productos" set:html={datosSeguros} />
+
+<script>
+  interface DatoProducto {
+    nombre: string;
+    opcion: string | null;
+    precio: number | null;
+    precioTexto: string | null;
+    disponible: boolean;
+    imagen: string;
+    url: string;
+  }
+
+  // Misma clave y mismo formato que Base.astro: { [idDeProducto]: cantidad }.
+  const CLAVE = 'abda-carrito';
+  const datos: Record<string, DatoProducto> = JSON.parse(document.getElementById('datos-productos')?.textContent || '{}');
+  const pesos = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
+
+  function leer(): Record<string, number> {
+    try {
+      const d = JSON.parse(localStorage.getItem(CLAVE) ?? '{}');
+      return d && typeof d === 'object' ? d : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function escribir(carrito: Record<string, number>) {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(carrito));
+    } catch {
+      // Sin almacenamiento disponible, el pedido no persiste, pero la página sigue andando.
+    }
+    document.dispatchEvent(new CustomEvent('carrito:cambio'));
+  }
+
+  function quitar(id: string) {
+    const carrito = leer();
+    delete carrito[id];
+    escribir(carrito);
+  }
+
+  const escapar = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  function fila(id: string, cantidad: number): HTMLLIElement {
+    const li = document.createElement('li');
+    li.className = 'item';
+    const p = datos[id];
+
+    if (!p || !p.disponible) {
+      const nombre = p ? `${p.nombre}${p.opcion ? ` · ${p.opcion.toLowerCase()}` : ''}` : 'Un producto que ya no está en el catálogo';
+      li.innerHTML = `
+        ${p ? `<img class="item__foto item__foto--apagada" src="${escapar(p.imagen)}" alt="" width="72" height="72" loading="lazy">` : ''}
+        <div class="item__info">
+          <p class="item__nombre">${escapar(nombre)}</p>
+          <p class="item__aviso">${p ? 'Ya no tiene stock' : 'Se sacó del sitio'}: no se incluye en el pedido.</p>
+        </div>
+        <button type="button" class="item__quitar" data-quitar="${id}" aria-label="Quitar ${escapar(nombre)} del pedido">×</button>`;
+      return li;
+    }
+
+    const subtotal = (p.precio as number) * cantidad;
+    const nombre = `${p.nombre}${p.opcion ? ` · ${p.opcion.toLowerCase()}` : ''}`;
+    li.innerHTML = `
+      <img class="item__foto" src="${escapar(p.imagen)}" alt="" width="72" height="72" loading="lazy">
+      <div class="item__info">
+        <a class="item__nombre" href="${escapar(p.url)}">${escapar(nombre)}</a>
+        <p class="item__precio">${escapar(p.precioTexto ?? '')} c/u</p>
+        <div class="item__fila">
+          <div class="cantidad" data-cantidad data-id="${id}" data-vivo="1" data-max="99">
+            <button type="button" class="cantidad__btn" data-cantidad-restar aria-label="Restar unidad de ${escapar(nombre)}">−</button>
+            <span class="cantidad__num" data-cantidad-valor aria-live="polite">${cantidad}</span>
+            <button type="button" class="cantidad__btn" data-cantidad-sumar aria-label="Sumar unidad de ${escapar(nombre)}">+</button>
+          </div>
+          <span class="item__subtotal precio">${pesos.format(subtotal)}</span>
+        </div>
+      </div>
+      <button type="button" class="item__quitar" data-quitar="${id}" aria-label="Quitar ${escapar(nombre)} del pedido">×</button>`;
+    return li;
+  }
+
+  function mensaje(carrito: Record<string, number>) {
+    const lineas: string[] = [];
+    let total = 0;
+    for (const [id, cantidad] of Object.entries(carrito)) {
+      const p = datos[id];
+      if (!p || !p.disponible || typeof p.precio !== 'number') continue;
+      const subtotal = p.precio * cantidad;
+      total += subtotal;
+      const nombre = `${p.nombre}${p.opcion ? ` · ${p.opcion.toLowerCase()}` : ''}`;
+      let linea = `• ${nombre} x${cantidad} — ${pesos.format(subtotal)}`;
+      // El link solo cuando hace falta distinguir cuál es (nombres repetidos), igual que en una consulta de un solo producto.
+      if (p.opcion) linea += `\n  ${location.origin}${p.url}`;
+      lineas.push(linea);
+    }
+    const texto = `Hola ABDA! 🩷 Quiero pedir:\n${lineas.join('\n')}\n\nTotal: ${pesos.format(total)}\n¿Está todo disponible?`;
+    return { texto, total };
+  }
+
+  const lista = document.querySelector<HTMLUListElement>('[data-carrito-lista]')!;
+  const vacio = document.querySelector<HTMLElement>('[data-carrito-vacio]')!;
+  const resumen = document.querySelector<HTMLElement>('[data-carrito-resumen]')!;
+  const totalEl = document.querySelector<HTMLElement>('[data-carrito-total]')!;
+  const whatsappEl = document.querySelector<HTMLAnchorElement>('[data-carrito-whatsapp]')!;
+  const vaciarBtn = document.querySelector<HTMLButtonElement>('[data-carrito-vaciar]')!;
+  const numero = whatsappEl.dataset.numero!;
+
+  function render() {
+    const carrito = leer();
+    const ids = Object.keys(carrito);
+
+    lista.innerHTML = '';
+    for (const id of ids) lista.append(fila(id, carrito[id]));
+
+    lista.hidden = ids.length === 0;
+    vacio.hidden = ids.length > 0;
+    resumen.hidden = ids.length === 0;
+
+    const { texto, total } = mensaje(carrito);
+    totalEl.textContent = pesos.format(total);
+    whatsappEl.href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+  }
+
+  lista.addEventListener('click', (e) => {
+    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-quitar]');
+    if (boton?.dataset.quitar) quitar(boton.dataset.quitar);
+  });
+
+  vaciarBtn.addEventListener('click', () => escribir({}));
+
+  document.addEventListener('carrito:cambio', render);
+  render();
+</script>
+
+<style is:global>
+  /* Global a propósito: la lista de productos la arma el script en el navegador (innerHTML),
+     y el CSS scoped de Astro no les llega a esos elementos. Los nombres de clase son
+     específicos (item__*) para no pisar nada de otras páginas. */
+  .encabezado {
+    padding-top: 4px;
+  }
+
+  .encabezado h1 {
+    font-size: clamp(4rem, 18vw, 5.5rem);
+  }
+
+  .contenido {
+    padding-top: 8px;
+    padding-bottom: 32px;
+  }
+
+  .vacio {
+    font-size: 1.25rem;
+    max-width: 44ch;
+  }
+
+  /* Una columna de lectura, no la lista estirada a los 1120px del wrap. */
+  .lista,
+  .resumen {
+    max-width: 640px;
+  }
+
+  .vacio a {
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  .aviso-sin-js {
+    font-size: 1.125rem;
+    max-width: 50ch;
+  }
+
+  .lista {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* El atributo "hidden" compite en especificidad con estas reglas de display: gana la última
+     declarada si no se refuerza acá, y el carrito vacío terminaba mostrando igual el resumen. */
+  .lista[hidden],
+  .resumen[hidden] {
+    display: none;
+  }
+
+  .item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px;
+    background: var(--paper);
+    box-shadow: 0 2px 8px -4px rgb(58 36 34 / 0.2);
+  }
+
+  .item__foto {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    background: var(--powder);
+    flex: none;
+  }
+
+  .item__foto--apagada {
+    opacity: 0.5;
+    filter: grayscale(0.6);
+  }
+
+  .item__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item__nombre {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  a.item__nombre:hover {
+    color: var(--rose);
+    text-decoration: underline;
+  }
+
+  .item__precio {
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .item__aviso {
+    font-size: 0.9375rem;
+    color: var(--rose);
+    margin-top: 2px;
+  }
+
+  .item__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .item__subtotal {
+    font-size: 1.125rem;
+  }
+
+  .item__quitar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px 0 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font-size: 1.375rem;
+    line-height: 1;
+    cursor: pointer;
+    flex: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  .item__quitar:hover {
+    color: var(--rose);
+  }
+
+  .resumen {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1.5px solid var(--powder);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .resumen__total {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .resumen__total .precio {
+    font-size: 1.75rem;
+    margin-left: 6px;
+  }
+
+  .vaciar {
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    text-decoration: underline;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .vaciar:hover {
+    color: var(--rose);
+  }
+
+  @media (min-width: 640px) {
+    .resumen {
+      flex-direction: row;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .vaciar {
+      margin-left: auto;
+    }
+  }
+</style>

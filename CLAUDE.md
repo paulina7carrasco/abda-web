@@ -1,6 +1,6 @@
 # ABDA web
 
-Catálogo vidriera de ABDA (maquillaje, Mendoza). Sin carrito, cuentas ni pagos: cada compra se cierra por WhatsApp. Astro 5, sitio 100 % estático, publicado en GitHub Pages: <https://ncarrasco1.github.io/abda-web/>.
+Catálogo vidriera de ABDA (maquillaje, Mendoza). Sin cuentas ni pagos en el sitio: el pedido (uno o varios productos) se arma en el navegador y se cierra por WhatsApp. Astro 5, sitio 100 % estático, publicado en GitHub Pages: <https://ncarrasco1.github.io/abda-web/>.
 
 Antes de cambiar algo, leé según corresponda:
 - `PRODUCT.md`: público, propósito, restricciones y lo que no se puede inventar.
@@ -22,6 +22,7 @@ Antes de cambiar algo, leé según corresponda:
 - **No inventar contenido.** Ni descripciones, ni marcas, ni variantes, ni testimonios, ni promesas de entrega, envío o medios de pago. `descripcion` y `variante` vacías son a propósito; el bloque se oculta solo. Lo dudoso va a `PENDIENTES.md`.
 - **Mensaje de WhatsApp.** Se arma en `waProducto()`: "Hola ABDA! 🩷 Me interesa: {nombre} {variante} ({precio}). ¿Está disponible?" más el link al producto. Si hay nombres repetidos sin variante, se agrega "· opción N de M".
 - **Precios** siempre con `Intl.NumberFormat('es-AR')` (`formatoPesos`, `precio()`): `$ 9.500`.
+- **Carrito.** Vive solo en el navegador de la clienta: `localStorage['abda-carrito']`, `{ [idDeProducto]: cantidad }`, sin servidor ni cuenta. El motor (leer/escribir/sumar) y la insignia del header están en `src/layouts/Base.astro`; `/carrito/` (`src/pages/carrito.astro`) tiene su propia copia de leer/escribir porque **el CSS y el JS de un componente no llegan a una página que no lo importa**: esa página arma su lista con `innerHTML` en el navegador, así que sus estilos (`.item*`) y los de `Cantidad.astro` (`.cantidad*`) tienen que vivir en `global.css` o declararse `is:global`, nunca en un `<style>` scoped de un componente que esa página no usa. El aviso de "Agregar al carrito" en el detalle es una acción secundaria: "Consultar por WhatsApp" (un solo producto) sigue siendo la principal. El mensaje final lista cada producto con cantidad y subtotal; agrega el link solo cuando el producto tiene "opción" (nombre repetido), igual criterio que `waProducto()`.
 - **Fotos de producto:** `public/img/productos/<id>.webp` (800 px) y `<id>-400.webp` (400 px, para `srcset`). Para compartir: `public/og/<id>.jpg`; sin ese archivo se usa `public/og.jpg`. Los `.webp.json` de al lado guardan de qué página del PDF salió cada foto: no los borres.
 - **Imágenes nuevas** generadas o convertidas: registrá su origen con `embed-prompt` de la skill impeccable (WebP usa sidecar `.json`; PNG/JPG lo guardan adentro).
 
