@@ -82,9 +82,9 @@ Borrá su bloque completo, desde `{` hasta `},`. Revisá que no quede una coma s
 
 ## Publicar el sitio
 
-El sitio está publicado en **GitHub Pages**: <https://ncarrasco1.github.io/abda-web/>
+El sitio está publicado en **GitHub Pages**: <https://paulina7carrasco.github.io/abda-web/>
 
-Cada vez que se sube un cambio a la rama `main` del repositorio <https://github.com/NCarrasco1/abda-web>, el workflow `.github/workflows/deploy.yml` arma el sitio y lo publica solo, en uno o dos minutos. El progreso se ve en la pestaña **Actions** del repositorio.
+Cada vez que se sube un cambio a la rama `main` del repositorio <https://github.com/paulina7carrasco/abda-web>, el workflow `.github/workflows/deploy.yml` arma el sitio y lo publica solo, en uno o dos minutos. El progreso se ve en la pestaña **Actions** del repositorio.
 
 La forma más simple de cambiar un precio sin instalar nada: abrí `productos.json` en GitHub, tocá el lápiz (Edit), hacé el cambio y apretá **Commit changes**. El sitio se actualiza solo.
 
