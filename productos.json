@@ -109,7 +109,7 @@
       "nombre": "Blush stick",
       "categoria": "rostro",
       "precio": 7500,
-      "stock": false,
+      "stock": true,
       "destacado": false,
       "descripcion": "",
       "variante": "",
