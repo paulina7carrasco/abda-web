@@ -1,6 +1,6 @@
 # ABDA web
 
-Catálogo vidriera de ABDA (maquillaje, Mendoza). Sin cuentas ni pagos en el sitio: el pedido (uno o varios productos) se arma en el navegador y se cierra por WhatsApp. Astro 5, sitio 100 % estático, publicado en GitHub Pages: <https://paulina7carrasco.github.io/abda-web/>.
+Catálogo vidriera de ABDA (maquillaje, Mendoza). Sin cuentas ni pagos en el sitio: el pedido (uno o varios productos) se arma en el navegador y se cierra por WhatsApp. Astro 5, sitio 100 % estático, publicado en **https://abda.com.ar/** (GitHub Pages por detrás; el dominio queda fijado en `public/CNAME`, no en `astro.config.mjs`).
 
 Este repositorio es la copia que edita la dueña (cuenta de GitHub propia, sin depender de la de quien lo construyó). Hay otra copia, independiente a partir de acá, en `github.com/NCarrasco1/abda-web`, que sirve de portfolio: los cambios de una no pasan solos a la otra.
 
@@ -12,7 +12,7 @@ Antes de cambiar algo, leé según corresponda:
 
 ## Comandos
 
-- `npm run dev`: el sitio queda en `http://localhost:4321/abda-web/` (con la base; `localhost:4321/` solo da 404).
+- `npm run dev`: el sitio queda en `http://localhost:4321/` (sin base: la sacamos al pasar a dominio propio).
 - `npm run build`: genera `dist/`. `npx astro check` revisa los tipos.
 - Publicar = push a `main`. `.github/workflows/deploy.yml` arma y despliega solo. No subas `dist/` a mano.
 

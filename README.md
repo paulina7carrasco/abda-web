@@ -82,7 +82,7 @@ Borrá su bloque completo, desde `{` hasta `},`. Revisá que no quede una coma s
 
 ## Publicar el sitio
 
-El sitio está publicado en **GitHub Pages**: <https://paulina7carrasco.github.io/abda-web/>
+El sitio está publicado en **https://abda.com.ar/**, con GitHub Pages como hosting por detrás.
 
 Cada vez que se sube un cambio a la rama `main` del repositorio <https://github.com/paulina7carrasco/abda-web>, el workflow `.github/workflows/deploy.yml` arma el sitio y lo publica solo, en uno o dos minutos. El progreso se ve en la pestaña **Actions** del repositorio.
 
@@ -93,8 +93,8 @@ La forma más simple de cambiar un precio sin instalar nada: abrí `productos.js
 ## Para quien programe
 
 - Astro 5, sitio 100 % estático. Sin backend ni base de datos.
-- `npm install`, luego `npm run dev` (en `localhost:4321/abda-web/`) o `npm run build`.
-- El sitio vive bajo `base: '/abda-web'`. Todo link interno o imagen pasa por `ruta()` de `src/lib/catalogo.ts`; no escribas rutas que empiecen con `/` a mano.
+- `npm install`, luego `npm run dev` (en `localhost:4321/`) o `npm run build`.
+- El sitio usa dominio propio (`abda.com.ar`, fijado en `public/CNAME`), sin `base`. Los links internos siguen pasando por `ruta()` de `src/lib/catalogo.ts` por las dudas, aunque hoy no antepone nada.
 - Datos: `productos.json`, leído en `src/lib/catalogo.ts`. Ningún componente tiene productos escritos a mano.
 - Las fuentes Barlow Condensed y Mrs Saint Delafield se sirven desde el propio sitio (`@fontsource`), con `font-display: swap`.
 - Las fotos se sacaron del PDF del catálogo; el origen de cada una está embebido en el archivo. Ver `PENDIENTES.md`.
